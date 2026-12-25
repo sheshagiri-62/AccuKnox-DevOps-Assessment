@@ -1,0 +1,39 @@
+# Runtime-generated named pipe
+response
+**/response
+
+# Temporary and log files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.log
+logs/
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+
+# Kubernetes client configuration
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local IDE configuration
+.vscode/
+.idea/
+*.code-workspace
