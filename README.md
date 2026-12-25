@@ -2,13 +2,14 @@
 
 ## Project overview
 
-This repository contains Phase 1 of the AccuKnox DevOps Trainee Practical
-Assessment. Phase 1 establishes the Wisecow application source, validates it
-locally on Ubuntu/WSL, and records the architecture and test evidence.
+This repository contains the completed Phase 1 and Phase 2 work for the
+AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes the
+Wisecow source and local validation. Phase 2 adds a secure, non-root Docker
+runtime and automated container smoke test.
 
 The original application is preserved in `wisecow/` without source logic
-changes. Docker, Kubernetes, CI/CD, and TLS implementation are intentionally
-not part of this phase.
+changes. Kubernetes, CI/CD, TLS, and Docker Hub integration remain future
+work.
 
 ## Assessment objectives
 
@@ -44,11 +45,23 @@ Phase 1 is complete:
 - Browser rendering verified and captured.
 - Architecture and containerization readiness documented.
 
-Docker, Kubernetes manifests, GitHub Actions, and TLS remain future work.
+Phase 2 is complete:
+
+- Official Debian Bookworm slim base image.
+- Runtime dependencies installed with `--no-install-recommends`.
+- Dedicated non-root UID/GID 10001.
+- Writable runtime directory with named pipe support.
+- Docker `HEALTHCHECK` using HTTP and response content.
+- Loopback-only host port publishing on 127.0.0.1:8080.
+- Container lifecycle, security, reliability, and fresh recreation tests.
+- Reusable `tests/docker-smoke-test.sh`.
+
+Kubernetes manifests, GitHub Actions, TLS, and Docker Hub integration remain
+future work.
 
 ## Technology stack
 
-Implemented in this phase:
+Implemented in the current repository:
 
 - Ubuntu 26.04 LTS under WSL2
 - Bash
@@ -57,6 +70,9 @@ Implemented in this phase:
 - OpenBSD `netcat`
 - `curl`
 - Git
+- Docker
+- Docker Buildx
+- Debian Bookworm slim
 
 Planned for later phases:
 
@@ -75,14 +91,18 @@ AccuKnox-DevOps-Assessment/
 ├── wisecow/
 │   ├── wisecow.sh
 │   ├── README.md
-│   └── LICENSE
+│   ├── LICENSE
+│   ├── Dockerfile
+│   └── .dockerignore
 ├── kubernetes/
 ├── scripts/
 ├── tests/
 ├── docs/
 │   ├── screenshots/
 │   ├── application-overview.md
-│   └── phase-1-validation.md
+│   ├── phase-1-validation.md
+│   ├── dockerization.md
+│   └── phase-2-validation.md
 ├── .gitignore
 └── README.md
 ```
@@ -100,6 +120,46 @@ sudo apt-get install -y bash fortune-mod fortunes-min cowsay netcat-openbsd curl
 
 The application requires `/usr/games` in `PATH` because Ubuntu installs
 `fortune` and `cowsay` there.
+
+## Docker execution
+
+Build the image from the project root:
+
+```bash
+docker build -t wisecow:phase2 ./wisecow
+```
+
+Run it on the loopback interface:
+
+```bash
+docker run -d --name wisecow-phase2 \
+  -p 127.0.0.1:8080:4499 wisecow:phase2
+```
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+Inspect logs and health:
+
+```bash
+docker logs wisecow-phase2
+docker inspect wisecow-phase2
+docker port wisecow-phase2
+```
+
+Stop and restart:
+
+```bash
+docker stop --timeout 5 wisecow-phase2
+docker start wisecow-phase2
+docker restart --timeout 5 wisecow-phase2
+```
+
+The container runs as UID/GID 10001 and creates `response` in its writable
+`/app/runtime` directory.
 
 ## Local execution
 
@@ -132,6 +192,16 @@ curl -i --max-time 10 http://localhost:4499
 curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' http://localhost:4499
 ss -ltnp | grep ':4499'
 ```
+
+Run the container smoke test:
+
+```bash
+HOST_PORT=8084 IMAGE_NAME=wisecow:phase2 \
+  tests/docker-smoke-test.sh
+```
+
+The test creates a unique disposable container, verifies non-root execution,
+HTTP 200, expected response content, Docker health, and container restart.
 
 The response should contain `HTTP/1.1 200`, `<pre>`, a cowsay ASCII drawing,
 and a generated fortune.
@@ -186,6 +256,6 @@ URL and upstream commit are recorded above.
 
 ## Future roadmap
 
-Phase 2 may add containerization. Later phases may add Kubernetes deployment,
-Service exposure, GitHub Actions CI/CD, and secure TLS communication after
-explicit approval.
+Phase 3 may add Docker Hub integration. Later phases may add Kubernetes
+deployment, Service exposure, GitHub Actions CI/CD, and secure TLS
+communication after explicit approval.
