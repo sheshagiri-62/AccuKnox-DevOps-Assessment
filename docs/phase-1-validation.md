@@ -201,6 +201,7 @@ docs/screenshots/wisecow-browser-validation.png
 | `mkfifo` failed on `/mnt/c` | Windows-mounted filesystem does not support named pipes | Run unchanged copy from `/tmp` | Passed |
 | Initial HTTP request returned empty reply | Missing `response` FIFO caused `cat response` failure | Run from Linux filesystem | HTTP 200 |
 | One immediate repeated request failed | Listener restart gap in the original loop | Added 0.2-second delay between requests | 10/10 passed |
+| A later HTTP check timed out | The original one-at-a-time listener entered a no-response state after prior requests | Stopped only the started process IDs and restarted | HTTP 200 |
 
 No original application logic was modified.
 
