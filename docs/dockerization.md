@@ -30,9 +30,14 @@ The image uses:
 debian:bookworm-slim
 ```
 
-This is a versioned Debian release image rather than `latest`. It is small,
-official, and supports the required Debian packages. Debian Bookworm also
-matches the package behavior used by the original application.
+This is a Debian release image rather than an unversioned `latest` tag. It is
+small, official, and supports the required Debian packages. Debian Bookworm
+also matches the package behavior used by the original application.
+
+`debian:bookworm-slim` is still a mutable base tag. The build also installs
+package versions selected by the current Debian repositories. Therefore, the
+image is reproducible from the current Dockerfile and build context but is not
+fully deterministic across future base or package updates.
 
 An Alpine image was considered but rejected because the application uses
 Debian package names and OpenBSD netcat behavior. A full Debian image was not
@@ -251,7 +256,9 @@ The container is suitable for a later Kubernetes Deployment:
 - The runtime directory is writable.
 - The health check provides a model for a startup/readiness probe.
 - The sequential listener requires a conservative probe interval.
-- A Kubernetes readiness probe should verify HTTP 200 and response content.
+- Native Kubernetes HTTP probes evaluate HTTP status codes; they cannot inspect
+  response body content.
+- A readiness probe should use a conservative HTTP status check.
 - A liveness probe must tolerate the application's listener restart gap.
 
 No Kubernetes manifest or cluster operation is included in Phase 2.

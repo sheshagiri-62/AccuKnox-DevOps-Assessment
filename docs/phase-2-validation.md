@@ -266,7 +266,7 @@ container it created.
 
 The browser screenshot is:
 
-[docker-browser-validation.png](/C:/Users/shesh/Downloads/AccuKnox/docs/screenshots/docker-browser-validation.png)
+[docker-browser-validation.png](screenshots/docker-browser-validation.png)
 
 It was captured from `http://localhost:8080` after the container returned
 HTTP 200.

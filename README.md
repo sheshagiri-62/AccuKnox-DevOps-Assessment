@@ -2,14 +2,13 @@
 
 ## Project overview
 
-This repository contains the completed Phase 1 and Phase 2 work for the
-AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes the
-Wisecow source and local validation. Phase 2 adds a secure, non-root Docker
-runtime and automated container smoke test.
+This repository contains completed Phase 1, Phase 2, and Phase 3 work for the
+AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes the Wisecow
+source and local validation. Phase 2 adds a secure, non-root Docker runtime.
+Phase 3 publishes traceable images to Docker Hub.
 
 The original application is preserved in `wisecow/` without source logic
-changes. Kubernetes, CI/CD, TLS, and Docker Hub integration remain future
-work.
+changes. Kubernetes, CI/CD, and TLS remain future work.
 
 ## Assessment objectives
 
@@ -56,8 +55,16 @@ Phase 2 is complete:
 - Container lifecycle, security, reliability, and fresh recreation tests.
 - Reusable `tests/docker-smoke-test.sh`.
 
-Kubernetes manifests, GitHub Actions, TLS, and Docker Hub integration remain
-future work.
+Phase 3 is complete:
+
+- Docker Hub repository `sheshagiri62/wisecow` verified as public.
+- Existing remote release tags verified as absent before publication.
+- A traced `wisecow:release-candidate` built from current Git HEAD.
+- Pre-publication smoke test passed.
+- Public Docker Hub tags `v1.0.0`, `sha-4c598ac`, and `latest` published.
+- Registry metadata, digest-pinned pull, runtime, and smoke test validated.
+
+Kubernetes manifests, GitHub Actions, and TLS remain future work.
 
 ## Technology stack
 
@@ -76,7 +83,6 @@ Implemented in the current repository:
 
 Planned for later phases:
 
-- Docker
 - Kubernetes
 - Helm (if selected)
 - GitHub Actions
@@ -102,7 +108,9 @@ AccuKnox-DevOps-Assessment/
 │   ├── application-overview.md
 │   ├── phase-1-validation.md
 │   ├── dockerization.md
-│   └── phase-2-validation.md
+│   ├── phase-2-validation.md
+│   ├── docker-hub.md
+│   └── phase-3-validation.md
 ├── .gitignore
 └── README.md
 ```
@@ -160,6 +168,28 @@ docker restart --timeout 5 wisecow-phase2
 
 The container runs as UID/GID 10001 and creates `response` in its writable
 `/app/runtime` directory.
+
+## Docker Hub
+
+The intended public repository is:
+
+```text
+https://hub.docker.com/r/sheshagiri62/wisecow
+```
+
+The intended release tags are:
+
+```text
+sheshagiri62/wisecow:v1.0.0
+sheshagiri62/wisecow:sha-4c598ac
+sheshagiri62/wisecow:latest
+```
+
+Docker Hub publication is complete. The published release digest is:
+
+```text
+sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815
+```
 
 ## Local execution
 

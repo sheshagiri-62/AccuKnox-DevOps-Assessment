@@ -79,8 +79,8 @@ It does not set `Content-Type`, `Content-Length`, `Connection`, or a
 The script requires a writable working directory. It creates and removes a
 named pipe named `response`. `mkfifo` must be supported by the filesystem.
 
-In this environment, running the script directly from
-`C:\Users\shesh\Downloads\AccuKnox` through `/mnt/c` failed with:
+In this environment, running the script directly from the Windows-mounted
+workspace through `/mnt/c` failed with:
 
 ```text
 mkfifo: cannot create fifo 'response': Operation not supported

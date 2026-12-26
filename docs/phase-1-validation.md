@@ -8,7 +8,7 @@
 - Ubuntu: 26.04.1 LTS (`Resolute Raccoon`)
 - WSL kernel: 6.18.33.2-microsoft-standard-WSL2
 - Current user: `shesh`
-- Current workspace: `C:\Users\shesh\Downloads\AccuKnox`
+- Current workspace: Windows-mounted project directory
 - Ubuntu Git: 2.53.0
 - Windows Git: 2.55.0
 - Bash: 5.3.9
