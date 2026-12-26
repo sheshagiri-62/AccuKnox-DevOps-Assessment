@@ -2,13 +2,14 @@
 
 ## Project overview
 
-This repository contains completed Phase 1, Phase 2, and Phase 3 work for the
-AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes the Wisecow
-source and local validation. Phase 2 adds a secure, non-root Docker runtime.
-Phase 3 publishes traceable images to Docker Hub.
+This repository contains completed Phase 1, Phase 2, Phase 3, and Phase 4
+work for the AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes
+the Wisecow source and local validation. Phase 2 adds a secure, non-root Docker
+runtime. Phase 3 publishes traceable images to Docker Hub. Phase 4 establishes
+a local three-node Kubernetes cluster.
 
 The original application is preserved in `wisecow/` without source logic
-changes. Kubernetes, CI/CD, and TLS remain future work.
+changes. Kubernetes application deployment, CI/CD, and TLS remain future work.
 
 ## Assessment objectives
 
@@ -64,6 +65,16 @@ Phase 3 is complete:
 - Public Docker Hub tags `v1.0.0`, `sha-4c598ac`, and `latest` published.
 - Registry metadata, digest-pinned pull, runtime, and smoke test validated.
 
+Phase 4 is complete:
+
+- Dedicated `wisecow-multi` Minikube profile created.
+- Exactly one control plane and two worker nodes.
+- Worker labels and control-plane isolation configured.
+- Cross-node networking, DNS, ClusterIP Service, self-healing, and cordon tests passed.
+- Published Wisecow image verified on both workers.
+- Original `wisecow` single-node profile preserved and stopped.
+- No Wisecow application workload deployed.
+
 Kubernetes manifests, GitHub Actions, and TLS remain future work.
 
 ## Technology stack
@@ -80,6 +91,9 @@ Implemented in the current repository:
 - Docker
 - Docker Buildx
 - Debian Bookworm slim
+- Minikube
+- kubectl
+- Kindnet CNI
 
 Planned for later phases:
 
@@ -110,7 +124,10 @@ AccuKnox-DevOps-Assessment/
 │   ├── dockerization.md
 │   ├── phase-2-validation.md
 │   ├── docker-hub.md
-│   └── phase-3-validation.md
+│   ├── phase-3-validation.md
+│   ├── kubernetes-setup.md
+│   ├── kubernetes-architecture.md
+│   └── phase-4-validation.md
 ├── .gitignore
 └── README.md
 ```
@@ -190,6 +207,31 @@ Docker Hub publication is complete. The published release digest is:
 ```text
 sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815
 ```
+
+## Kubernetes cluster
+
+The local Phase 4 profile is:
+
+```text
+wisecow-multi
+```
+
+It contains:
+
+- One control plane: `wisecow-multi`
+- Worker: `wisecow-multi-m02`
+- Worker: `wisecow-multi-m03`
+
+Inspect it with:
+
+```powershell
+minikube -p wisecow-multi status
+kubectl --context=wisecow-multi get nodes -o wide
+kubectl --context=wisecow-multi get pods -A -o wide
+```
+
+The original single-node `wisecow` profile remains stopped and available.
+Wisecow application deployment is intentionally deferred to Phase 5.
 
 ## Local execution
 
@@ -286,6 +328,6 @@ URL and upstream commit are recorded above.
 
 ## Future roadmap
 
-Phase 3 may add Docker Hub integration. Later phases may add Kubernetes
-deployment, Service exposure, GitHub Actions CI/CD, and secure TLS
-communication after explicit approval.
+Phase 5 may add the Wisecow Deployment and Service. Later phases may add
+Ingress, TLS, GitHub Actions CI/CD, and final security testing after explicit
+approval.
