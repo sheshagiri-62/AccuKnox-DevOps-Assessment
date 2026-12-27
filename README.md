@@ -75,16 +75,16 @@ Phase 4 is complete:
 - Original `wisecow` single-node profile preserved and stopped.
 - No Wisecow application workload deployed.
 
-Phase 5 release preparation is complete:
+Phase 5 implementation and validation are complete:
 
 - Validated v2 reliability implementation promoted into the standard Dockerfile.
 - Persistent socat listener and independent Bash handlers retained.
 - Correct HEAD, 405, CRLF, Content-Length, HTML escaping, and health checks.
 - Request bounds, execution bounds, and temporary-file cleanup implemented.
-- `wisecow:release-precheck-v1.0.1` built locally.
-- Standard build smoke, health, and reliability tests executed.
-- Existing live deployment image remains unchanged.
-- v1.0.1 is not published or deployed.
+- Live v1.0.1 Deployment uses digest `6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9`.
+- Two live Pods are Ready across both workers with zero container restarts.
+- The post-deployment 100-request test completed 100/100 successfully.
+- Temporary `wisecow-candidate` resources were removed.
 
 Kubernetes manifests, GitHub Actions, and TLS remain future work.
 
@@ -141,7 +141,9 @@ AccuKnox-DevOps-Assessment/
 │   ├── kubernetes-architecture.md
 │   ├── phase-4-validation.md
 │   ├── application-reliability.md
-│   └── release-preparation-v1.0.1.md
+│   ├── release-preparation-v1.0.1.md
+│   ├── kubernetes-deployment.md
+│   └── phase-5-validation.md
 ├── .gitignore
 └── README.md
 ```
@@ -238,6 +240,16 @@ docker build -t wisecow:release-precheck-v1.0.1 ./wisecow
 
 This image is for validation only. It is not published or deployed. The
 existing v1.0.0 registry digest remains the rollback reference.
+
+Live v1.0.1 deployment:
+
+```text
+sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9
+```
+
+The live deployment uses revision 2, two Ready replicas, and two Ready
+EndpointSlice addresses. A final 100-request Service test completed 100/100
+without failures.
 
 ## Kubernetes cluster
 
@@ -359,6 +371,5 @@ URL and upstream commit are recorded above.
 
 ## Future roadmap
 
-Phase 5 may add the Wisecow Deployment and Service. Later phases may add
-Ingress, TLS, GitHub Actions CI/CD, and final security testing after explicit
-approval.
+Phase 5 deployment and validation are complete. Later phases may add Ingress,
+TLS, GitHub Actions CI/CD, and final security testing after explicit approval.

@@ -6,8 +6,9 @@ This document describes the isolated reliability candidate developed after the
 Phase 5 investigation. It preserves the original `wisecow/wisecow.sh` and
 builds a separate local candidate image.
 
-The candidate is not deployed to the existing `wisecow` namespace and has not
-been published to Docker Hub.
+The candidate was used as the basis for the Phase 5 v1.0.1 implementation.
+The existing live Deployment is deployed with the verified v1.0.1 digest.
+No new registry publication is performed by this repository.
 
 ## Root cause
 
@@ -147,15 +148,15 @@ Candidate files:
 
 - `wisecow/wisecow-reliable.sh`
 - `wisecow/handle-request.sh`
-- `wisecow/Dockerfile.candidate`
 - `tests/reliability-test.sh`
 
-The existing production files remain unchanged:
+The standard promoted files are:
 
-- `wisecow/wisecow.sh`
-- `wisecow/Dockerfile`
-- `wisecow/README.md`
-- `wisecow/LICENSE`
+- `wisecow/wisecow.sh` preserved unchanged.
+- `wisecow/wisecow-reliable.sh` promoted entrypoint.
+- `wisecow/handle-request.sh` promoted handler.
+- `wisecow/Dockerfile` promoted standard build.
+- `wisecow/README.md` and `wisecow/LICENSE` preserved.
 
 ## Candidate image
 
@@ -415,6 +416,19 @@ reliability candidate:
 
 This evidence applies to the original candidate only. It is not evidence for
 the updated v2 candidate.
+
+## Live v1.0.1 deployment
+
+The live Wisecow Deployment uses:
+
+```text
+sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9
+```
+
+Post-deployment validation found 100 successful requests out of 100, two Ready
+Pods, and zero current container restarts. The rolling-update observation found
+241 successes out of 249 completed requests, with 8 failures and one
+unaccounted/interrupted request. It is not documented as zero downtime.
 
 ## Rollback
 
