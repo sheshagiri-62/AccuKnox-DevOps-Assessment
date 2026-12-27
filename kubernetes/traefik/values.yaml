@@ -1,0 +1,59 @@
+deployment:
+  kind: Deployment
+  replicas: 1
+  minReadySeconds: 5
+
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: traefik
+
+providers:
+  kubernetesIngress:
+    enabled: true
+    ingressClass: traefik
+    allowExternalNameServices: false
+    allowEmptyServices: true
+
+service:
+  enabled: true
+  spec:
+    type: LoadBalancer
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    protocol: TCP
+    expose:
+      default: true
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    port: 8443
+    exposedPort: 443
+    protocol: TCP
+    expose:
+      default: true
+
+ingressRoute:
+  dashboard:
+    enabled: false
+
+persistence:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+nodeSelector:
+  wisecow.io/workload: application
