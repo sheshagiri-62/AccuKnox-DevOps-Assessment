@@ -47,7 +47,7 @@ spec:
 
       containers:
         - name: wisecow
-          image: sheshagiri62/wisecow@sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815
+          image: sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9
           imagePullPolicy: IfNotPresent
 
           ports:
