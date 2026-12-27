@@ -264,6 +264,18 @@ it was gracefully stopped using its stop signal after its minimum request
 count was met. The initial tunnel-outage and interim narrow-validator files
 remain separate from the corrected evidence.
 
+## Later final-audit observation
+
+The Phase 10 audit later observed additional warning events associated with
+the current ReplicaSet: readiness/liveness probe timeouts and one HTTP 408
+readiness result. It also observed Endpoint/EndpointSlice controller
+`Unauthorized` warnings. Both current Pods remained Ready with zero restarts,
+and both Service endpoints remained ready. These later warnings were not part
+of the Phase 9 640-request sampling window; their cause was not established.
+After those events aged out, the corrected TLS smoke test passed and found no
+warning events for Deployment revision 3. See
+`phase-10-final-assessment.md` for the final audit details.
+
 ## Assessment screenshots to capture
 
 - Successful GitHub Actions run showing build, smoke tests, publication, and

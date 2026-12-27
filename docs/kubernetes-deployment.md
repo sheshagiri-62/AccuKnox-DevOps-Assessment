@@ -26,13 +26,19 @@ The live namespace is `wisecow`. The Deployment uses two replicas and the
 
 ## Image
 
-Live digest-pinned image:
+Current live digest-pinned image (Deployment revision 3):
+
+```text
+sheshagiri62/wisecow@sha256:4105cfb8c563911500d89c0aa821d370de2a3a09fb21551248e51e48153880ae
+```
+
+Previous v1.0.1 rollback digest:
 
 ```text
 sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9
 ```
 
-Previous v1.0.0 digest:
+Earlier v1.0.0 digest:
 
 ```text
 sheshagiri62/wisecow@sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815
@@ -74,8 +80,10 @@ maxUnavailable: 0
 maxSurge: 1
 ```
 
-The live ReplicaSet is revision 2 and the previous ReplicaSet is scaled to
-zero. The Service ClusterIP remained unchanged.
+The live ReplicaSet is revision 3 and the previous ReplicaSets are scaled to
+zero. The Service ClusterIP remained unchanged. Flux on `deploy/wisecow` is
+the source of truth for the live Deployment; the main-branch manifest is a
+bootstrap/template copy and may not have the latest promoted image digest.
 
 ## Access
 
@@ -101,8 +109,8 @@ Browser tests:
 
 ## Rollback documentation
 
-Rollback is not implemented automatically. The documented rollback reference
-is the v1.0.0 digest:
+Rollback is not implemented automatically. The current previous-release
+reference is the v1.0.1 digest above. The older v1.0.0 digest is:
 
 ```text
 sheshagiri62/wisecow@sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815

@@ -201,15 +201,46 @@ if ($traefikErrors.Count -gt 0) {
     Write-Output "PASS: Traefik logs contain no ERR or FATAL messages."
 }
 
-$warningEvents = kubectl --context=wisecow-multi -n wisecow get events `
-    --field-selector type=Warning -o json | ConvertFrom-Json
-$newWarningEvents = @($warningEvents.items | Where-Object {
-    $_.involvedObject.name -match "^wisecow-fb7bbd5cc"
-})
-if ($newWarningEvents.Count -gt 0) {
-    Fail-Test "New Wisecow Pod warning events exist."
+$deployment = kubectl --context=wisecow-multi -n wisecow get deployment wisecow `
+    -o json | ConvertFrom-Json
+$deploymentRevision = [int]$deployment.metadata.annotations.'deployment.kubernetes.io/revision'
+$replicaSets = kubectl --context=wisecow-multi -n wisecow get replicasets `
+    -l app=wisecow -o json | ConvertFrom-Json
+$currentReplicaSet = $replicaSets.items | Where-Object {
+    $ownedByDeployment = @($_.metadata.ownerReferences | Where-Object {
+        $_.uid -eq $deployment.metadata.uid
+    }).Count -gt 0
+    $replicaSetRevision = [int]$_.metadata.annotations.'deployment.kubernetes.io/revision'
+    $ownedByDeployment -and $replicaSetRevision -eq $deploymentRevision
+} | Select-Object -First 1
+
+if (-not $currentReplicaSet) {
+    Fail-Test "Could not identify the ReplicaSet for Deployment revision $deploymentRevision."
 } else {
-    Write-Output "PASS: No warning events are associated with updated Wisecow Pods."
+    $currentHash = $currentReplicaSet.metadata.labels.'pod-template-hash'
+    $currentPodNames = @((kubectl --context=wisecow-multi -n wisecow get pods `
+        -l "app=wisecow,pod-template-hash=$currentHash" `
+        -o json | ConvertFrom-Json).items | ForEach-Object {
+        $_.metadata.name
+    })
+    if ($currentPodNames.Count -eq 0) {
+        Fail-Test "No Pods were found for current ReplicaSet $($currentReplicaSet.metadata.name)."
+    } else {
+        $warningEvents = kubectl --context=wisecow-multi -n wisecow get events `
+            --field-selector type=Warning -o json | ConvertFrom-Json
+        $currentObjectNames = @($currentPodNames) + @($currentReplicaSet.metadata.name)
+        $newWarningEvents = @($warningEvents.items | Where-Object {
+            $_.involvedObject.name -in $currentObjectNames
+        })
+        if ($newWarningEvents.Count -gt 0) {
+            $warningSummary = ($newWarningEvents | ForEach-Object {
+                "$($_.involvedObject.kind)/$($_.involvedObject.name): $($_.reason)"
+            }) -join "; "
+            Fail-Test "Warning events are associated with current Deployment revision ${deploymentRevision}: $warningSummary"
+        } else {
+            Write-Output "PASS: No warning events are associated with current Deployment revision $deploymentRevision."
+        }
+    }
 }
 
 if ($failures -gt 0) {

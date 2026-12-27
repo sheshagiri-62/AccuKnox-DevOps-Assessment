@@ -128,18 +128,31 @@ Rollback is documented, not automatic:
 Standard Flux reconciliation may fail or remain unhealthy; it does not
 automatically revert Git history.
 
-## Current implementation status
+## Verified delivery
 
-The CI workflow is prepared to promote immutable OCI digests. The deployment
-branch worktree contains exactly four Kustomize files. The Flux RBAC, source
-and suspended sync manifests are applied and server-dry-run validated.
-
-The remote `deploy/wisecow` branch is now published at:
+The Phase 9 application change was pushed to main at:
 
 ```text
-e083c34d3471a28574b7f84c18cf895fb8cb3f37
+2a13c6591d1265ab42025bef67009f3b2d32ec8c
 ```
 
-Flux source Ready is True and the Kustomization is Ready/Healthy with the
-same applied revision. The live image and Pod UIDs remained unchanged during
-initial adoption.
+GitHub Actions run [52103064039](https://github.com/sheshagiri-62/AccuKnox-DevOps-Assessment/actions/runs/52103064039)
+successfully detected the application change, built and smoke-tested the
+image, published `sha-2a13c65`, verified its registry digest, and promoted
+that digest.
+
+The resulting `deploy/wisecow` commit is:
+
+```text
+365d9c0476c0fa48c6ca7c246f407ffaf9d2508f
+```
+
+Only the Wisecow Deployment image reference changed in that promotion.
+The Flux GitRepository fetched this exact revision, and the Kustomization
+applied it with Ready=True and Healthy=True. Kubernetes Deployment revision
+3 runs two Ready replicas from the promoted digest. Phase 9 records measured
+request results, one transient readiness timeout during rollout, and the
+rollback reference.
+
+The initial suspended state and manual activation instructions above describe
+the original bootstrap checkpoint. The current Kustomization is active.

@@ -152,4 +152,4 @@ preserved.
 Actual repository screenshots:
 
 - [Wisecow Kubernetes browser candidate](screenshots/wisecow-kubernetes-browser-v2.png)
-- [Rolling update screenshot](screenshots/rolling%20update.png)
+- [Rolling update screenshot](screenshots/kubernetes-rolling-update.png)
