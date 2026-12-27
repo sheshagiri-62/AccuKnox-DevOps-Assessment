@@ -9,7 +9,8 @@ traceability, a local three-node Kubernetes cluster, v1.0.1 reliability
 improvements, and local HTTPS through Traefik.
 
 The original application is preserved in `wisecow/` without source logic
-changes. GitHub Actions CI/CD remains a future phase.
+changes. Public production certificate management and future security automation
+remain separate from this implementation phase.
 
 ## Assessment objectives
 
@@ -95,17 +96,29 @@ Phase 6 implementation is complete:
 - Automated HTTPS smoke test passed.
 - Manual browser verification remains pending.
 
-Phase 6 is complete:
+Phase 8 preparation is complete:
 
-- Traefik Helm chart 43.4.0 / app v3.8.3 installed.
-- Dedicated non-default `traefik` IngressClass created.
-- `wisecow.localhost` Ingress and TLS Secret created.
-- HTTP redirects to HTTPS.
-- mkcert locally trusted certificate verified.
-- Automated HTTPS smoke test passed.
-- Manual browser verification remains pending.
+- CI workflow prepared for Docker SHA tags and immutable OCI digest promotion.
+- `deploy/wisecow` worktree created locally.
+- Flux RBAC and suspended GitRepository/Kustomization manifests prepared.
+- Restricted RBAC positive and negative checks passed.
+- No deployment branch commit or push was performed.
+- No Flux reconciliation or live rollout occurred.
 
-GitHub Actions CI/CD remains a future work.
+Phase 8 activation is verified:
+
+- Remote branch SHA: `e083c34d3471a28574b7f84c18cf895fb8cb3f37`.
+- Flux source Ready and artifact revision matches the remote branch.
+- Flux Kustomization Ready and Healthy.
+- Applied revision: `deploy/wisecow@sha1:e083c34d3471a28574b7f84c18cf895fb8cb3f37`.
+- Live image and Pod UIDs remained unchanged during initial adoption.
+- Live Deployment remains revision 2 with 2/2 Ready Pods.
+
+## Manual Git publication checkpoint
+
+The deployment branch is already published. Main-branch Phase 8 files require
+manual review, staging, commit and push. The exact commands are recorded in
+the Phase 8 validation and continuous-deployment documentation.
 
 ## Technology stack
 
@@ -129,7 +142,6 @@ Implemented in the current repository:
 
 Planned for later phases:
 
-- GitHub Actions
 - Public production certificate management
 
 ## Project structure
@@ -152,6 +164,17 @@ AccuKnox-DevOps-Assessment/
 │   ├── traefik/
 │   │   ├── namespace.yaml
 │   │   └── values.yaml
+│   └── flux/
+│       ├── 01-rbac.yaml
+│       ├── 02-source.yaml
+│       └── 03-sync.yaml
+├── clusters/
+│   └── wisecow-multi/
+│       └── wisecow/
+│           ├── deployment.yaml
+│           ├── service.yaml
+│           ├── ingress.yaml
+│           └── kustomization.yaml
 ├── scripts/
 │   └── create-wisecow-tls.ps1
 ├── tests/
@@ -177,7 +200,10 @@ AccuKnox-DevOps-Assessment/
 │   ├── kubernetes-deployment.md
 │   ├── phase-5-validation.md
 │   ├── ingress-and-tls.md
-│   └── phase-6-validation.md
+│   ├── phase-6-validation.md
+│   ├── continuous-deployment.md
+│   ├── phase-8-validation.md
+│   └── cicd-architecture.md
 ├── .gitignore
 └── README.md
 ```

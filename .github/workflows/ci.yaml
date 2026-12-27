@@ -1,10 +1,9 @@
-name: Wisecow CI
+name: Wisecow CI/CD
 
 on:
   push:
     branches:
-      - "**"
-
+      - main
   pull_request:
     branches:
       - main
@@ -16,10 +15,50 @@ env:
   IMAGE_NAME: sheshagiri62/wisecow
 
 jobs:
+  detect-app-change:
+    name: Detect application changes
+    runs-on: ubuntu-latest
+    outputs:
+      app_changed: ${{ steps.detect.outputs.app_changed }}
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check the full push for application changes
+        id: detect
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          changed=false
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+              BEFORE=$(git hash-object -w -t tree --stdin </dev/null)
+            else
+              git cat-file -e "$BEFORE^{commit}"
+            fi
+            if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- wisecow/; then
+              echo "Application tree unchanged."
+            else
+              code=$?
+              if [[ $code != 1 ]]; then exit "$code"; fi
+              changed=true
+            fi
+          fi
+          echo "app_changed=$changed" >> "$GITHUB_OUTPUT"
+
   build-test-publish:
-    name: Build, Test and Publish
+    name: Build, test and publish
+    needs: detect-app-change
 
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.publish_digest.outputs.digest }}
+      image_tag: ${{ steps.publish_digest.outputs.image_tag }}
 
     timeout-minutes: 15
 
@@ -76,16 +115,130 @@ jobs:
               --username "$DOCKERHUB_USERNAME" \
               --password-stdin
 
-      - name: Push Docker image
+      - name: Push tested image and verify the registry digest
+        id: publish_digest
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
-          docker push "$IMAGE_NAME:$IMAGE_TAG"
-
-      - name: Verify published image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          docker buildx imagetools inspect "$IMAGE_NAME:$IMAGE_TAG"
+          set -euo pipefail
+          reference="$IMAGE_NAME:$IMAGE_TAG"
+          push_log="$RUNNER_TEMP/wisecow-push.log"
+          docker push "$reference" 2>&1 | tee "$push_log"
+          pushed=$(awk '$2 == "digest:" {print $3}' "$push_log")
+          if [[ ! "$pushed" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Could not identify a single pushed digest." >&2
+            exit 1
+          fi
+          inspect=$(docker buildx imagetools inspect "$reference")
+          printf '%s\n' "$inspect"
+          remote=$(awk '$1 == "Digest:" {print $2; exit}' <<< "$inspect")
+          if [[ "$remote" != "$pushed" ]]; then
+            echo "Registry tag differs from the tested push." >&2
+            exit 1
+          fi
+          echo "digest=$pushed" >> "$GITHUB_OUTPUT"
+          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Logout from Docker Hub
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker logout
+
+  promote-deployment:
+    name: Promote tested image digest
+    needs:
+      - detect-app-change
+      - build-test-publish
+    if: >
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.detect-app-change.outputs.app_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: wisecow-deployment-promotion
+      queue: max
+    steps:
+      - name: Check out the existing GitOps branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/deploy/wisecow
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Promote only the tested Wisecow container
+        shell: bash
+        env:
+          DIGEST: ${{ needs.build-test-publish.outputs.digest }}
+          IMAGE_TAG: ${{ needs.build-test-publish.outputs.image_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$IMAGE_TAG" == "sha-${GITHUB_SHA::7}" ]]
+          [[ "$(git branch --show-current)" == deploy/wisecow ]]
+          [[ -z "$(git status --porcelain)" ]]
+          dir=clusters/wisecow-multi/wisecow
+          file="$dir/deployment.yaml"
+          git ls-files --error-unmatch -- "$file" >/dev/null
+          [[ -f "$file" && ! -L "$file" ]]
+
+          # Verify the container by name and preserve every other byte in the file.
+          python3 - "$file" <<'PY'
+          from pathlib import Path
+          import json, os, re, subprocess, sys
+
+          path = Path(sys.argv[1])
+          def image():
+              obj = json.loads(subprocess.check_output(["yq", "-o=json", ".", str(path)]))
+              if (obj["apiVersion"], obj["kind"], obj["metadata"]["namespace"], obj["metadata"]["name"]) != (
+                  "apps/v1", "Deployment", "wisecow", "wisecow"
+              ):
+                  raise SystemExit("Unexpected deployment identity")
+              containers = obj["spec"]["template"]["spec"]["containers"]
+              matches = [c["image"] for c in containers if c["name"] == "wisecow"]
+              if len(matches) != 1:
+                  raise SystemExit("Expected one container named wisecow")
+              return matches[0]
+
+          old = image()
+          repo = os.environ["IMAGE_NAME"]
+          target = repo + "@" + os.environ["DIGEST"]
+          data = path.read_bytes()
+          if not re.fullmatch(re.escape(repo) + r"@sha256:[0-9a-f]{64}", old):
+              raise SystemExit("Unexpected existing image or unpinned digest")
+          if data.count(old.encode()) != 1:
+              raise SystemExit("Ambiguous image location")
+          if old != target:
+              path.write_bytes(data.replace(old.encode(), target.encode(), 1))
+              if image() != target:
+                  raise SystemExit("Edited image does not match the requested digest")
+          PY
+
+          kubectl kustomize "$dir" > "$RUNNER_TEMP/wisecow-rendered.yaml"
+          rendered=$(yq -N -r 'select(.kind == "Deployment" and .metadata.name == "wisecow" and .metadata.namespace == "wisecow") | .spec.template.spec.containers[] | select(.name == "wisecow") | .image' "$RUNNER_TEMP/wisecow-rendered.yaml")
+          [[ "$rendered" == "$IMAGE_NAME@$DIGEST" ]]
+          git add -- "$file"
+          if git diff --cached --quiet; then
+            echo "Digest already deployed in Git. No commit required."
+            exit 0
+          fi
+          git diff --cached --check
+          [[ "$(git diff --cached --name-only)" == "$file" ]]
+          git diff --cached --stat
+
+          # Ignore newer docs-only commits. Refuse superseded application builds.
+          git fetch --no-tags origin refs/heads/main
+          latest=$(git rev-parse FETCH_HEAD)
+          git merge-base --is-ancestor "$GITHUB_SHA" "$latest"
+          newer=$(git rev-list -1 "$GITHUB_SHA..$latest" -- wisecow/)
+          if [[ -n "$newer" ]]; then
+            echo "Superseded by application commit $newer. Skipping promotion."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "deploy: promote Wisecow $IMAGE_TAG@$DIGEST" -m "Source commit $GITHUB_SHA"
+          git push origin HEAD:refs/heads/deploy/wisecow
+          echo "Promoted $(git rev-parse HEAD) with $DIGEST. Check Flux separately." >> "$GITHUB_STEP_SUMMARY"

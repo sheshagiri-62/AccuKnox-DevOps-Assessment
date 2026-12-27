@@ -1,0 +1,24 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wisecow
+  namespace: flux-system
+spec:
+  suspend: true
+  interval: 2m
+  retryInterval: 1m
+  timeout: 3m
+  sourceRef:
+    kind: GitRepository
+    name: wisecow
+  path: ./clusters/wisecow-multi/wisecow
+  targetNamespace: wisecow
+  serviceAccountName: wisecow-reconciler
+  prune: false
+  deletionPolicy: Orphan
+  force: false
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: wisecow
+      namespace: wisecow
