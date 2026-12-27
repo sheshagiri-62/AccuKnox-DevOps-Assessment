@@ -422,7 +422,7 @@ the updated v2 candidate.
 The live Wisecow Deployment uses:
 
 ```text
-sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9
+sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9
 ```
 
 Post-deployment validation found 100 successful requests out of 100, two Ready

@@ -2,14 +2,14 @@
 
 ## Project overview
 
-This repository contains completed Phases 1 through 4 and Phase 5 release
-preparation for the AccuKnox DevOps Trainee Practical Assessment. It includes
-the Wisecow source and local validation, secure non-root Docker runtime,
-Docker Hub traceability, a local three-node Kubernetes cluster, and the
-isolated v1.0.1 reliability candidate.
+This repository contains completed implementation work for Phases 1 through
+6 of the AccuKnox DevOps Trainee Practical Assessment. It includes Wisecow
+source and local validation, secure non-root Docker runtime, Docker Hub
+traceability, a local three-node Kubernetes cluster, v1.0.1 reliability
+improvements, and local HTTPS through Traefik.
 
 The original application is preserved in `wisecow/` without source logic
-changes. Kubernetes application deployment, CI/CD, and TLS remain future work.
+changes. GitHub Actions CI/CD remains a future phase.
 
 ## Assessment objectives
 
@@ -81,12 +81,31 @@ Phase 5 implementation and validation are complete:
 - Persistent socat listener and independent Bash handlers retained.
 - Correct HEAD, 405, CRLF, Content-Length, HTML escaping, and health checks.
 - Request bounds, execution bounds, and temporary-file cleanup implemented.
-- Live v1.0.1 Deployment uses digest `6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9`.
+- Live v1.0.1 Deployment uses digest `6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9`.
 - Two live Pods are Ready across both workers with zero container restarts.
 - The post-deployment 100-request test completed 100/100 successfully.
 - Temporary `wisecow-candidate` resources were removed.
 
-Kubernetes manifests, GitHub Actions, and TLS remain future work.
+Phase 6 implementation is complete:
+
+- Traefik Helm chart 43.4.0 / app v3.8.3 installed.
+- Dedicated `traefik` IngressClass configured.
+- `wisecow.localhost` Ingress and TLS Secret created.
+- HTTP redirects to HTTPS.
+- Automated HTTPS smoke test passed.
+- Manual browser verification remains pending.
+
+Phase 6 is complete:
+
+- Traefik Helm chart 43.4.0 / app v3.8.3 installed.
+- Dedicated non-default `traefik` IngressClass created.
+- `wisecow.localhost` Ingress and TLS Secret created.
+- HTTP redirects to HTTPS.
+- mkcert locally trusted certificate verified.
+- Automated HTTPS smoke test passed.
+- Manual browser verification remains pending.
+
+GitHub Actions CI/CD remains a future work.
 
 ## Technology stack
 
@@ -106,13 +125,12 @@ Implemented in the current repository:
 - Minikube
 - kubectl
 - Kindnet CNI
+- Traefik 3.8.3
 
 Planned for later phases:
 
-- Kubernetes
-- Helm (if selected)
 - GitHub Actions
-- TLS certificate management
+- Public production certificate management
 
 ## Project structure
 
@@ -127,8 +145,22 @@ AccuKnox-DevOps-Assessment/
 │   ├── Dockerfile
 │   └── .dockerignore
 ├── kubernetes/
+│   ├── namespace.yaml
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   ├── ingress.yaml
+│   ├── traefik/
+│   │   ├── namespace.yaml
+│   │   └── values.yaml
 ├── scripts/
+│   └── create-wisecow-tls.ps1
 ├── tests/
+│   ├── docker-smoke-test.sh
+│   ├── reliability-test.sh
+│   ├── healthcheck-test.sh
+│   ├── concurrency-test.ps1
+│   ├── raw-request.ps1
+│   └── tls-smoke-test.ps1
 ├── docs/
 │   ├── screenshots/
 │   ├── application-overview.md
@@ -143,7 +175,9 @@ AccuKnox-DevOps-Assessment/
 │   ├── application-reliability.md
 │   ├── release-preparation-v1.0.1.md
 │   ├── kubernetes-deployment.md
-│   └── phase-5-validation.md
+│   ├── phase-5-validation.md
+│   ├── ingress-and-tls.md
+│   └── phase-6-validation.md
 ├── .gitignore
 └── README.md
 ```
@@ -244,7 +278,7 @@ existing v1.0.0 registry digest remains the rollback reference.
 Live v1.0.1 deployment:
 
 ```text
-sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9
+sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9
 ```
 
 The live deployment uses revision 2, two Ready replicas, and two Ready
@@ -275,6 +309,52 @@ kubectl --context=wisecow-multi get pods -A -o wide
 
 The original single-node `wisecow` profile remains stopped and available.
 Wisecow application deployment is intentionally deferred to Phase 5.
+
+## HTTPS access
+
+Start the loopback Minikube tunnel:
+
+```powershell
+minikube -p wisecow-multi tunnel --bind-address 127.0.0.1 --cleanup=true
+```
+
+Open:
+
+```text
+https://wisecow.localhost
+```
+
+HTTP redirects to HTTPS:
+
+```text
+http://wisecow.localhost
+```
+
+The TLS certificate is for local development trust only and private key
+material is outside the Git repository.
+
+## HTTPS access
+
+Start the scoped tunnel:
+
+```powershell
+minikube -p wisecow-multi tunnel --bind-address 127.0.0.1 --cleanup=true
+```
+
+Open:
+
+```text
+https://wisecow.localhost
+```
+
+HTTP redirects to HTTPS automatically:
+
+```text
+http://wisecow.localhost
+```
+
+The TLS certificate is local-development trust only. Private certificate keys
+remain outside the Git repository.
 
 ## Local execution
 

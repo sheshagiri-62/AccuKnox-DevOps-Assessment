@@ -29,7 +29,7 @@ The live namespace is `wisecow`. The Deployment uses two replicas and the
 Live digest-pinned image:
 
 ```text
-sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed5f3e636736500f0b83f5746bd9c9
+sheshagiri62/wisecow@sha256:6500e2af3fb909eb5878c09f244148eed7dc5f3e636736500f0b83f5746bd9c9
 ```
 
 Previous v1.0.0 digest:
