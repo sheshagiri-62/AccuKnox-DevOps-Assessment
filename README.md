@@ -2,11 +2,11 @@
 
 ## Project overview
 
-This repository contains completed Phase 1, Phase 2, Phase 3, and Phase 4
-work for the AccuKnox DevOps Trainee Practical Assessment. Phase 1 establishes
-the Wisecow source and local validation. Phase 2 adds a secure, non-root Docker
-runtime. Phase 3 publishes traceable images to Docker Hub. Phase 4 establishes
-a local three-node Kubernetes cluster.
+This repository contains completed Phases 1 through 4 and Phase 5 release
+preparation for the AccuKnox DevOps Trainee Practical Assessment. It includes
+the Wisecow source and local validation, secure non-root Docker runtime,
+Docker Hub traceability, a local three-node Kubernetes cluster, and the
+isolated v1.0.1 reliability candidate.
 
 The original application is preserved in `wisecow/` without source logic
 changes. Kubernetes application deployment, CI/CD, and TLS remain future work.
@@ -75,6 +75,17 @@ Phase 4 is complete:
 - Original `wisecow` single-node profile preserved and stopped.
 - No Wisecow application workload deployed.
 
+Phase 5 release preparation is complete:
+
+- Validated v2 reliability implementation promoted into the standard Dockerfile.
+- Persistent socat listener and independent Bash handlers retained.
+- Correct HEAD, 405, CRLF, Content-Length, HTML escaping, and health checks.
+- Request bounds, execution bounds, and temporary-file cleanup implemented.
+- `wisecow:release-precheck-v1.0.1` built locally.
+- Standard build smoke, health, and reliability tests executed.
+- Existing live deployment image remains unchanged.
+- v1.0.1 is not published or deployed.
+
 Kubernetes manifests, GitHub Actions, and TLS remain future work.
 
 ## Technology stack
@@ -91,6 +102,7 @@ Implemented in the current repository:
 - Docker
 - Docker Buildx
 - Debian Bookworm slim
+- socat
 - Minikube
 - kubectl
 - Kindnet CNI
@@ -127,7 +139,9 @@ AccuKnox-DevOps-Assessment/
 │   ├── phase-3-validation.md
 │   ├── kubernetes-setup.md
 │   ├── kubernetes-architecture.md
-│   └── phase-4-validation.md
+│   ├── phase-4-validation.md
+│   ├── application-reliability.md
+│   └── release-preparation-v1.0.1.md
 ├── .gitignore
 └── README.md
 ```
@@ -207,6 +221,23 @@ Docker Hub publication is complete. The published release digest is:
 ```text
 sha256:991ea6ed6a85bc796c5405bb0294a068ffa6c0acbe858abbee5fa03e0e21b815
 ```
+
+## v1.0.1 release precheck
+
+The standard promoted implementation is available locally as:
+
+```text
+wisecow:release-precheck-v1.0.1
+```
+
+Build it with:
+
+```powershell
+docker build -t wisecow:release-precheck-v1.0.1 ./wisecow
+```
+
+This image is for validation only. It is not published or deployed. The
+existing v1.0.0 registry digest remains the rollback reference.
 
 ## Kubernetes cluster
 
