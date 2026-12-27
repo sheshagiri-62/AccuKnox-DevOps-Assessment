@@ -1,5 +1,7 @@
 FROM debian:bookworm-slim
 
+LABEL org.opencontainers.image.description="Wisecow fortune and cowsay HTTP service with bounded concurrent request handling"
+
 ARG APP_UID=10001
 ARG APP_GID=10001
 
